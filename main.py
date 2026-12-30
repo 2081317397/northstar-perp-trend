@@ -189,8 +189,11 @@ class Bot:
             else:
                 step = max(-equity * MAX_ORDER_FRAC,
                            min(equity * MAX_ORDER_FRAC, delta))
-                if held == 0:
-                    step *= 0.5  # scale into a fresh position over two runs
+                if held == 0 or (held > 0) == (step > 0):
+                    # Scale in over several runs, at most 2.5% of equity
+                    # a run, instead of taking the whole target at once.
+                    cap = equity * 0.025
+                    step = max(-cap, min(cap, step))
                 self.order(symbol, "buy" if step > 0 else "sell",
                            abs(step) / price, decimals)
         self.save()
